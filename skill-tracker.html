@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>百小时 · Skill Journal · 100 Stunden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --lily-white:#f7f4ef;--lily-cream:#ede8df;
+  --pond-mid:#8fb8c8;--pond-deep:#4a7d95;
+  --ink:#3a3530;--ink-mid:#6b6158;--ink-light:#9e9088;--ink-faint:#c8bfb5;
+  --serif:'EB Garamond','Noto Serif SC',Georgia,serif;--sidebar-w:220px;
+}
+html,body{height:100%}
+body{font-family:var(--serif);background:var(--lily-white);color:var(--ink);font-size:15px;line-height:1.65;display:flex;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 45% at 15% 20%,rgba(143,184,200,.18) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 85% 75%,rgba(176,154,184,.14) 0%,transparent 70%),radial-gradient(ellipse 70% 40% at 50% 90%,rgba(122,158,138,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 10%,rgba(212,168,160,.10) 0%,transparent 70%);pointer-events:none;z-index:0}
+.sidebar{width:var(--sidebar-w);background:rgba(237,232,223,.80);backdrop-filter:blur(12px);border-right:1px solid rgba(58,53,48,.08);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;position:relative;z-index:1}
+.sb-brand{padding:26px 20px 18px;border-bottom:1px solid rgba(58,53,48,.08)}
+.sb-brand-title{font-size:18px;font-weight:500;letter-spacing:.04em;color:var(--ink);line-height:1.2}
+.sb-brand-sub{font-size:11px;color:var(--ink-light);margin-top:3px;font-style:italic}
+.sb-section{padding:16px 12px 8px}
+.sb-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);padding:0 8px;margin-bottom:6px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13.5px;color:var(--ink-mid);transition:background .15s,color .15s}
+.sb-item:hover{background:rgba(58,53,48,.06);color:var(--ink)}
+.sb-item.active{background:rgba(58,53,48,.09);color:var(--ink);font-weight:500}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;opacity:.8}
+.sb-pct{margin-left:auto;font-size:11px;color:var(--ink-faint)}
+.sb-add{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--ink-faint);transition:background .15s,color .15s;margin-top:4px}
+.sb-add:hover{background:rgba(58,53,48,.06);color:var(--ink-mid)}
+.sb-add-icon{width:16px;height:16px;border:1px solid currentColor;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;flex-shrink:0}
+.main{flex:1;overflow-y:auto;position:relative;z-index:1;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;padding:12px 36px;border-bottom:1px solid rgba(58,53,48,.07);flex-shrink:0;background:rgba(247,244,239,.7);backdrop-filter:blur(8px);gap:10px}
+.topbar-crumb{font-size:13px;color:var(--ink-light)}
+.topbar-crumb span{color:var(--ink)}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn-new{padding:5px 18px;background:var(--ink);color:var(--lily-white);border:none;border-radius:4px;font-family:var(--serif);font-size:13px;cursor:pointer;letter-spacing:.04em;transition:opacity .15s;opacity:.88}
+.btn-new:hover{opacity:1}
+.btn-ghost{padding:5px 14px;background:none;color:var(--ink-mid);border:1px solid rgba(58,53,48,.18);border-radius:4px;font-family:var(--serif);font-size:13px;cursor:pointer;transition:background .15s}
+.btn-ghost:hover{background:rgba(58,53,48,.06)}
+
+/* language switcher */
+.lang-switch{display:flex;gap:2px;background:rgba(58,53,48,.06);border-radius:5px;padding:2px}
+.lang-btn{padding:3px 8px;border:none;background:none;font-family:var(--serif);font-size:12px;color:var(--ink-light);cursor:pointer;border-radius:3px;transition:background .12s,color .12s;letter-spacing:.02em}
+.lang-btn:hover{color:var(--ink)}
+.lang-btn.active{background:var(--lily-white);color:var(--ink);box-shadow:0 1px 3px rgba(58,53,48,.1)}
+
+.content{max-width:900px;margin:0 auto;padding:48px 48px 80px;width:100%}
+.page-eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px}
+.page-title{font-size:34px;font-weight:400;color:var(--ink);margin-bottom:6px;line-height:1.2}
+.page-title em{font-style:italic;color:var(--pond-deep)}
+.page-desc{font-size:14px;color:var(--ink-light);font-style:italic;margin-bottom:36px}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(58,53,48,.1);border-radius:8px;overflow:hidden;margin-bottom:40px;background:rgba(237,232,223,.5)}
+.stat-cell{padding:18px 22px;border-right:1px solid rgba(58,53,48,.07)}
+.stat-cell:last-child{border-right:none}
+.stat-lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:400;color:var(--ink);line-height:1}
+.stat-unit{font-size:12px;color:var(--ink-light);margin-top:3px;font-style:italic}
+.tbl-header{display:flex;align-items:center;margin-bottom:10px}
+.tbl-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.divider{height:1px;background:rgba(58,53,48,.08);margin-bottom:2px}
+table.skills-tbl{width:100%;border-collapse:collapse}
+.skills-tbl th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;padding:8px 10px;border-bottom:1px solid rgba(58,53,48,.08)}
+.skill-row{cursor:pointer;transition:background .12s}
+.skill-row:hover td{background:rgba(58,53,48,.03)}
+.skill-row td{padding:11px 10px;border-bottom:1px solid rgba(58,53,48,.05);vertical-align:middle;font-size:14px}
+.name-wrap{display:flex;align-items:center;gap:10px}
+.name-strip{width:3px;height:18px;border-radius:2px;flex-shrink:0}
+.edit-icon{opacity:0;font-size:12px;color:var(--ink-faint);margin-left:6px;cursor:pointer;transition:opacity .15s;font-style:normal}
+.skill-row:hover .edit-icon{opacity:1}
+.edit-icon:hover{color:var(--pond-deep)}
+.prog-wrap{display:flex;align-items:center;gap:10px}
+.prog-track{flex:1;height:4px;background:rgba(58,53,48,.08);border-radius:100px;overflow:hidden;min-width:80px}
+.prog-fill{height:100%;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.prog-pct{font-size:12px;color:var(--ink-light);width:34px;text-align:right;flex-shrink:0;font-style:italic}
+.pill{display:inline-block;padding:2px 9px;border-radius:3px;font-size:11.5px}
+.hours-t{font-size:15px;font-weight:500;color:var(--ink);font-style:italic}
+.goal-t{font-size:12px;color:var(--ink-faint)}
+.btn-del-row{background:none;border:none;cursor:pointer;color:var(--ink-faint);font-size:16px;padding:2px 5px;border-radius:3px;transition:color .12s;font-family:var(--serif);line-height:1}
+.btn-del-row:hover{color:#8b3030;background:rgba(139,48,48,.06)}
+.expand-row td{padding:0;border-bottom:1px solid rgba(58,53,48,.07)}
+.expand-panel{padding:20px 24px 24px 23px;background:rgba(237,232,223,.35);display:grid;grid-template-columns:1fr 220px;gap:28px}
+.panel-lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px}
+.hour-grid-wrap{margin-bottom:16px}
+.hour-grid{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.hcell{width:18px;height:18px;border-radius:3px;border:1px solid rgba(58,53,48,.14);background:rgba(247,244,239,.8);cursor:pointer;transition:background .12s,border-color .12s,transform .08s;flex-shrink:0}
+.hcell:hover{border-color:var(--pond-mid);transform:scale(1.15)}
+.hcell.filled{border-color:transparent}
+.hcell.preview{border-color:var(--pond-mid);background:rgba(143,184,200,.25)}
+.hour-grid-hint{font-size:11px;color:var(--ink-faint);font-style:italic}
+.log-input-row{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.log-input-row input{font-family:var(--serif);font-size:13px;border:1px solid rgba(58,53,48,.14);border-radius:4px;padding:6px 10px;background:rgba(247,244,239,.8);color:var(--ink);outline:none;transition:border .15s}
+.log-input-row input:focus{border-color:var(--pond-mid)}
+.inp-h{width:64px}.inp-note{flex:1}
+.btn-log-save{padding:6px 16px;background:var(--ink);color:var(--lily-white);border:none;border-radius:4px;font-family:var(--serif);font-size:13px;cursor:pointer;opacity:.85;transition:opacity .12s;white-space:nowrap}
+.btn-log-save:hover{opacity:1}
+.btn-half{padding:5px 10px;background:none;border:1px solid rgba(58,53,48,.16);border-radius:4px;font-family:var(--serif);font-size:12px;color:var(--ink-mid);cursor:pointer;transition:background .12s;white-space:nowrap}
+.btn-half:hover{background:rgba(58,53,48,.06)}
+.log-list{display:flex;flex-direction:column;gap:3px;margin-bottom:0;max-height:160px;overflow-y:auto}
+.log-line{display:flex;align-items:center;gap:8px;padding:5px 10px;background:rgba(247,244,239,.7);border:1px solid rgba(58,53,48,.06);border-radius:4px;font-size:13px}
+.log-date{color:var(--ink-faint);flex-shrink:0;font-style:italic;font-size:12px}
+.log-time{color:var(--ink-faint);flex-shrink:0;font-size:12px;font-style:italic}
+.log-note{color:var(--ink-mid);flex:1}
+.log-h{font-weight:500;color:var(--ink);flex-shrink:0;font-style:italic}
+.btn-del-log{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:13px;padding:0 3px;border-radius:2px;transition:color .12s;line-height:1}
+.btn-del-log:hover{color:#8b3030}
+.ms-list{display:flex;flex-direction:column;gap:6px}
+.ms-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-mid)}
+.ms-circle{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(58,53,48,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;color:transparent;transition:all .2s}
+.ms-circle.done{border-color:var(--pond-deep);background:var(--pond-deep);color:white}
+.ms-name{flex:1}.ms-sub{font-size:11px;color:var(--ink-faint);font-style:italic}
+.empty-msg{text-align:center;padding:52px 0;color:var(--ink-faint);font-style:italic;font-size:15px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(40,35,30,.5);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--lily-white);border-radius:10px;box-shadow:0 16px 48px rgba(30,25,20,.22);padding:32px 32px 26px;width:420px;max-width:95vw;position:relative}
+.modal::before{content:'';position:absolute;inset:0;border-radius:10px;background:radial-gradient(ellipse 70% 40% at 10% 5%,rgba(143,184,200,.15) 0%,transparent 70%),radial-gradient(ellipse 50% 50% at 90% 95%,rgba(176,154,184,.12) 0%,transparent 70%);pointer-events:none}
+.modal-title{font-size:20px;font-weight:400;margin-bottom:24px;color:var(--ink)}
+.modal-title em{font-style:italic;color:var(--pond-deep)}
+.form-row{margin-bottom:16px}
+.form-lbl{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:7px}
+.form-inp{width:100%;font-family:var(--serif);font-size:14px;border:1px solid rgba(58,53,48,.14);border-radius:4px;padding:8px 12px;background:rgba(237,232,223,.5);color:var(--ink);outline:none;transition:border .15s}
+.form-inp:focus{border-color:var(--pond-mid)}
+.palette{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform .12s,border-color .12s}
+.swatch:hover{transform:scale(1.15)}
+.swatch.sel{border-color:var(--ink)}
+.form-inp-sm{width:110px;font-family:var(--serif);font-size:14px;border:1px solid rgba(58,53,48,.14);border-radius:4px;padding:8px 12px;background:rgba(237,232,223,.5);color:var(--ink);outline:none}
+.form-inp-sm:focus{border-color:var(--pond-mid)}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(58,53,48,.08)}
+.btn-cancel{padding:7px 18px;background:none;border:1px solid rgba(58,53,48,.16);border-radius:4px;font-family:var(--serif);font-size:13px;color:var(--ink-mid);cursor:pointer;transition:background .12s}
+.btn-cancel:hover{background:rgba(58,53,48,.05)}
+.btn-create{padding:7px 22px;background:var(--ink);color:var(--lily-white);border:none;border-radius:4px;font-family:var(--serif);font-size:13px;cursor:pointer;opacity:.88;transition:opacity .12s}
+.btn-create:hover{opacity:1}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(58,53,48,.15);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-title" id="sb-title">百小时</div>
+    <div class="sb-brand-sub" id="sb-sub">技能册</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label" id="sb-lbl-view">视图</div>
+    <div class="sb-item active">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0;opacity:.6"><rect x="1" y="1" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="8" width="4" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+      <span id="sb-all">全部技能</span>
+      <span class="sb-pct" id="sb-count">0 项</span>
+    </div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label" id="sb-lbl-skills">技能</div>
+    <div id="sb-skills"></div>
+    <div class="sb-add" onclick="openModal()">
+      <div class="sb-add-icon">+</div>
+      <span id="sb-add-txt">添加技能</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-crumb" id="topbar-crumb">百小时 › <span>技能册</span></div>
+    <div class="topbar-right">
+      <div class="lang-switch">
+        <button class="lang-btn" onclick="setLang('zh')">中</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('de')">DE</button>
+      </div>
+      <button class="btn-ghost" id="btn-export" onclick="exportData()">导出备份</button>
+      <label class="btn-ghost" style="cursor:pointer" id="btn-import">导入备份<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+      <button class="btn-new" id="btn-new" onclick="openModal()">+ 新建技能</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-eyebrow" id="page-eyebrow">Skill Journal</div>
+    <h1 class="page-title" id="page-title">我的<em>百小时</em>技能册</h1>
+    <p class="page-desc" id="page-desc">每一小时的练习，都是笔触落在画布上的痕迹。</p>
+
+    <div class="stats-strip">
+      <div class="stat-cell"><div class="stat-lbl" id="st-lbl-hrs">累计时长</div><div class="stat-val" id="st-hrs">0</div><div class="stat-unit" id="st-unit-hrs">小时</div></div>
+      <div class="stat-cell"><div class="stat-lbl" id="st-lbl-count">技能数</div><div class="stat-val" id="st-count">0</div><div class="stat-unit" id="st-unit-count">个</div></div>
+      <div class="stat-cell"><div class="stat-lbl" id="st-lbl-done">已完成</div><div class="stat-val" id="st-done">0</div><div class="stat-unit" id="st-unit-done">达到目标</div></div>
+      <div class="stat-cell"><div class="stat-lbl" id="st-lbl-week">本周</div><div class="stat-val" id="st-week">0</div><div class="stat-unit" id="st-unit-week">小时</div></div>
+    </div>
+
+    <div class="tbl-header"><div class="tbl-title" id="tbl-title">技能列表</div></div>
+    <div class="divider"></div>
+
+    <table class="skills-tbl">
+      <thead>
+        <tr>
+          <th id="th-name">技能名称</th>
+          <th style="width:200px" id="th-prog">进度</th>
+          <th style="width:80px" id="th-used">已用时</th>
+          <th style="width:70px" id="th-goal">目标</th>
+          <th style="width:70px" id="th-status">状态</th>
+          <th style="width:36px"></th>
+        </tr>
+      </thead>
+      <tbody id="skillsBody"></tbody>
+    </table>
+    <div id="emptyMsg" class="empty-msg">尚无技能，点击「新建技能」开始记录</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">记录一项<em>新技能</em></div>
+    <div class="form-row">
+      <label class="form-lbl" id="lbl-name">技能名称</label>
+      <input class="form-inp" id="inp-name" type="text" placeholder="钢琴 / Python…" />
+    </div>
+    <div class="form-row">
+      <label class="form-lbl" id="lbl-color">主题色</label>
+      <div class="palette" id="palette"></div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl" id="lbl-goal">目标小时数</label>
+      <input class="form-inp-sm" id="inp-goal" type="number" value="100" min="1" max="9999" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="btn-cancel" onclick="closeModal()">取消</button>
+      <button class="btn-create" id="modalSaveBtn" onclick="saveSkill()">开始修炼</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── i18n ── */
+const I18N={
+  zh:{
+    sbTitle:'百小时',sbSub:'技能册',sbLblView:'视图',sbAll:'全部技能',sbLblSkills:'技能',sbAddTxt:'添加技能',
+    topbarCrumb:'百小时 › <span>技能册</span>',
+    btnExport:'导出备份',btnImport:'导入备份',btnNew:'+ 新建技能',
+    eyebrow:'Skill Journal',
+    pageTitle:'我的<em>百小时</em>技能册',
+    pageDesc:'每一小时的练习，都是笔触落在画布上的痕迹。',
+    stLblHrs:'累计时长',stUnitHrs:'小时',stLblCount:'技能数',stUnitCount:'个',
+    stLblDone:'已完成',stUnitDone:'达到目标',stLblWeek:'本周',stUnitWeek:'小时',
+    tblTitle:'技能列表',thName:'技能名称',thProg:'进度',thUsed:'已用时',thGoal:'目标',thStatus:'状态',
+    sbCount:n=>n+' 项',emptyMsg:'尚无技能，点击「新建技能」开始记录',
+    modalNew:'记录一项<em>新技能</em>',modalEdit:'编辑<em>技能</em>',
+    lblName:'技能名称',lblColor:'主题色',lblGoal:'目标小时数',
+    btnCancel:'取消',btnSaveNew:'开始修炼',btnSaveEdit:'保存修改',
+    inpNamePh:'钢琴 / Python…',
+    panelGrid:'时间格子 — 每格 1 小时',
+    gridHintDefault:'点击格子快速记录整小时',
+    gridHintHover:n=>`点击记录 ${n}h`,
+    gridHintPending:n=>`+${n}h 待记录 — 填写备注后点「记录」保存`,
+    panelHistory:'历史记录',noLogs:'尚无记录',
+    inpHourPh:'时长',inpNotePh:'今天练习了…',btnHalf:'+½h',btnLog:'记录',
+    panelMs:'里程碑',msGoal:'完成目标',
+    stNotStarted:'未开始',stBegin:'起步中',stInProgress:'进行中',stDone:'已完成',
+    confirmDelLog:'删除这条记录？',confirmDelSkill:'删除这个技能及其全部记录？',
+    confirmImport:n=>`导入 ${n} 个技能？这会覆盖当前数据。`,importErr:'文件格式错误',
+    exportFilename:d=>`百小时技能册_备份_${d}.json`,
+  },
+  en:{
+    sbTitle:'100 Hours',sbSub:'Skill Journal',sbLblView:'Views',sbAll:'All Skills',sbLblSkills:'Skills',sbAddTxt:'Add skill',
+    topbarCrumb:'100 Hours › <span>Skill Journal</span>',
+    btnExport:'Export backup',btnImport:'Import backup',btnNew:'+ New skill',
+    eyebrow:'Skill Journal',
+    pageTitle:'My <em>100-Hour</em> Skill Journal',
+    pageDesc:'Every hour of practice is a brushstroke on the canvas of mastery.',
+    stLblHrs:'Total hours',stUnitHrs:'hours',stLblCount:'Skills',stUnitCount:'skills',
+    stLblDone:'Completed',stUnitDone:'goals reached',stLblWeek:'This week',stUnitWeek:'hours',
+    tblTitle:'Skill list',thName:'Skill',thProg:'Progress',thUsed:'Hours',thGoal:'Goal',thStatus:'Status',
+    sbCount:n=>n+' items',emptyMsg:'No skills yet — click "New skill" to begin',
+    modalNew:'Start a <em>new skill</em>',modalEdit:'Edit <em>skill</em>',
+    lblName:'Skill name',lblColor:'Colour',lblGoal:'Goal hours',
+    btnCancel:'Cancel',btnSaveNew:'Begin journey',btnSaveEdit:'Save changes',
+    inpNamePh:'Piano / Python…',
+    panelGrid:'Hour grid — one cell = 1 hour',
+    gridHintDefault:'Click a cell to log whole hours',
+    gridHintHover:n=>`Click to log ${n}h`,
+    gridHintPending:n=>`+${n}h pending — add a note and click Log`,
+    panelHistory:'History',noLogs:'No entries yet',
+    inpHourPh:'Hours',inpNotePh:'What did you practise today…',btnHalf:'+½h',btnLog:'Log',
+    panelMs:'Milestones',msGoal:'Goal reached',
+    stNotStarted:'Not started',stBegin:'Beginning',stInProgress:'In progress',stDone:'Completed',
+    confirmDelLog:'Delete this entry?',confirmDelSkill:'Delete this skill and all its records?',
+    confirmImport:n=>`Import ${n} skills? This will overwrite current data.`,importErr:'Invalid file format',
+    exportFilename:d=>`skill-journal-backup-${d}.json`,
+  },
+  de:{
+    sbTitle:'100 Stunden',sbSub:'Fertigkeitsbuch',sbLblView:'Ansichten',sbAll:'Alle Fähigkeiten',sbLblSkills:'Fähigkeiten',sbAddTxt:'Fähigkeit hinzufügen',
+    topbarCrumb:'100 Stunden › <span>Fertigkeitsbuch</span>',
+    btnExport:'Sicherung exportieren',btnImport:'Sicherung importieren',btnNew:'+ Neue Fähigkeit',
+    eyebrow:'Fertigkeitsbuch',
+    pageTitle:'Mein <em>100-Stunden</em>-Tagebuch',
+    pageDesc:'Jede Stunde Übung ist ein Pinselstrich auf der Leinwand des Könnens.',
+    stLblHrs:'Gesamtstunden',stUnitHrs:'Stunden',stLblCount:'Fähigkeiten',stUnitCount:'Stk.',
+    stLblDone:'Abgeschlossen',stUnitDone:'Ziele erreicht',stLblWeek:'Diese Woche',stUnitWeek:'Stunden',
+    tblTitle:'Fähigkeitsliste',thName:'Fähigkeit',thProg:'Fortschritt',thUsed:'Stunden',thGoal:'Ziel',thStatus:'Status',
+    sbCount:n=>n+' Eintr.',emptyMsg:'Noch keine Fähigkeiten — klicke auf „Neue Fähigkeit"',
+    modalNew:'Eine <em>neue Fähigkeit</em> beginnen',modalEdit:'Fähigkeit <em>bearbeiten</em>',
+    lblName:'Name der Fähigkeit',lblColor:'Farbe',lblGoal:'Zielstunden',
+    btnCancel:'Abbrechen',btnSaveNew:'Reise beginnen',btnSaveEdit:'Änderungen speichern',
+    inpNamePh:'Klavier / Python…',
+    panelGrid:'Stundenraster — ein Feld = 1 Stunde',
+    gridHintDefault:'Klicke ein Feld, um ganze Stunden einzutragen',
+    gridHintHover:n=>`Klicken zum Eintragen von ${n}h`,
+    gridHintPending:n=>`+${n}h ausstehend — Notiz hinzufügen und auf „Eintragen" klicken`,
+    panelHistory:'Verlauf',noLogs:'Noch keine Einträge',
+    inpHourPh:'Stunden',inpNotePh:'Was hast du heute geübt…',btnHalf:'+½h',btnLog:'Eintragen',
+    panelMs:'Meilensteine',msGoal:'Ziel erreicht',
+    stNotStarted:'Nicht begonnen',stBegin:'Anfänger',stInProgress:'In Arbeit',stDone:'Abgeschlossen',
+    confirmDelLog:'Diesen Eintrag löschen?',confirmDelSkill:'Diese Fähigkeit und alle Einträge löschen?',
+    confirmImport:n=>`${n} Fähigkeiten importieren? Aktuelle Daten werden überschrieben.`,importErr:'Ungültiges Dateiformat',
+    exportFilename:d=>`fertigkeitsbuch-sicherung-${d}.json`,
+  }
+};
+
+let lang='zh';
+try{lang=localStorage.getItem('monet100h_lang')||'zh';}catch(e){}
+function t(){return I18N[lang];}
+
+function setLang(l){
+  lang=l;
+  try{localStorage.setItem('monet100h_lang',l);}catch(e){}
+  applyLang();
+  render();
+}
+
+function applyLang(){
+  const T=t();
+  document.getElementById('sb-title').textContent=T.sbTitle;
+  document.getElementById('sb-sub').textContent=T.sbSub;
+  document.getElementById('sb-lbl-view').textContent=T.sbLblView;
+  document.getElementById('sb-all').textContent=T.sbAll;
+  document.getElementById('sb-lbl-skills').textContent=T.sbLblSkills;
+  document.getElementById('sb-add-txt').textContent=T.sbAddTxt;
+  document.getElementById('topbar-crumb').innerHTML=T.topbarCrumb;
+  document.getElementById('btn-export').textContent=T.btnExport;
+  document.getElementById('btn-import').childNodes[0].textContent=T.btnImport;
+  document.getElementById('btn-new').textContent=T.btnNew;
+  document.getElementById('page-eyebrow').textContent=T.eyebrow;
+  document.getElementById('page-title').innerHTML=T.pageTitle;
+  document.getElementById('page-desc').textContent=T.pageDesc;
+  document.getElementById('st-lbl-hrs').textContent=T.stLblHrs;
+  document.getElementById('st-unit-hrs').textContent=T.stUnitHrs;
+  document.getElementById('st-lbl-count').textContent=T.stLblCount;
+  document.getElementById('st-unit-count').textContent=T.stUnitCount;
+  document.getElementById('st-lbl-done').textContent=T.stLblDone;
+  document.getElementById('st-unit-done').textContent=T.stUnitDone;
+  document.getElementById('st-lbl-week').textContent=T.stLblWeek;
+  document.getElementById('st-unit-week').textContent=T.stUnitWeek;
+  document.getElementById('tbl-title').textContent=T.tblTitle;
+  document.getElementById('th-name').textContent=T.thName;
+  document.getElementById('th-prog').textContent=T.thProg;
+  document.getElementById('th-used').textContent=T.thUsed;
+  document.getElementById('th-goal').textContent=T.thGoal;
+  document.getElementById('th-status').textContent=T.thStatus;
+  // lang buttons
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent.toLowerCase()===lang||(b.textContent==='中'&&lang==='zh'));
+  });
+}
+
+/* ── palette & data ── */
+const PALETTE=[
+  {bar:'#4a7d95'},{bar:'#7a9e8a'},{bar:'#b09ab8'},{bar:'#c4876a'},
+  {bar:'#c8a86a'},{bar:'#7b9bb8'},{bar:'#9aaa7a'},{bar:'#a08090'},
+];
+const STATUS_PILLS={
+  zh:{s0:{bg:'#efefed',txt:'#888070'},s1:{bg:'#f0e4c4',txt:'#7a5e2a'},s2:{bg:'#d6e8ef',txt:'#2c5a70'},s3:{bg:'#d8ead0',txt:'#3d6e50'}},
+  en:{s0:{bg:'#efefed',txt:'#888070'},s1:{bg:'#f0e4c4',txt:'#7a5e2a'},s2:{bg:'#d6e8ef',txt:'#2c5a70'},s3:{bg:'#d8ead0',txt:'#3d6e50'}},
+  de:{s0:{bg:'#efefed',txt:'#888070'},s1:{bg:'#f0e4c4',txt:'#7a5e2a'},s2:{bg:'#d6e8ef',txt:'#2c5a70'},s3:{bg:'#d8ead0',txt:'#3d6e50'}},
+};
+
+let skills=[];
+let expandedId=null;
+let selColor=0;
+let editingId=null;
+const pendingGrid={};
+
+try{skills=JSON.parse(localStorage.getItem('monet100h')||'[]');}catch(e){}
+
+function persist(){try{localStorage.setItem('monet100h',JSON.stringify(skills));}catch(e){}}
+function totalH(sk){return sk.logs.reduce((s,l)=>s+l.h,0);}
+function weekH(){const wk=7*864e5;return skills.reduce((s,sk)=>s+sk.logs.filter(l=>Date.now()-l.ts<wk).reduce((a,l)=>a+l.h,0),0);}
+function fmt(n){return n===0?'0':n%1===0?String(n):n.toFixed(1);}
+function fmtDate(ts){const d=new Date(ts);return`${d.getMonth()+1}/${d.getDate()}`;}
+function fmtTime(ts){const d=new Date(ts);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+
+function getStatus(sk){
+  const T=t();const p=totalH(sk)/sk.goal;
+  const pills=STATUS_PILLS[lang];
+  if(p>=1)   return{label:T.stDone,...pills.s3};
+  if(p>=0.5) return{label:T.stInProgress,...pills.s2};
+  if(p>0)    return{label:T.stBegin,...pills.s1};
+  return          {label:T.stNotStarted,...pills.s0};
+}
+
+function milestones(sk){return[...new Set([10,25,50,75,sk.goal].filter(m=>m<=sk.goal))];}
+
+function buildGrid(sk){
+  const T=t();
+  const c=PALETTE[sk.ci%PALETTE.length];
+  const filled=Math.floor(totalH(sk));
+  const gridSize=Math.min(sk.goal,200);
+  const pending=pendingGrid[sk.id]||0;
+  let cells='';
+  for(let i=0;i<gridSize;i++){
+    let cls='hcell';let bg='';
+    if(i<filled){cls+=' filled';bg=`background:${c.bar};opacity:0.85;`;}
+    else if(i<filled+pending){cls+=' filled preview';bg=`background:${c.bar};opacity:0.45;`;}
+    cells+=`<div class="${cls}" style="${bg}" data-idx="${i}" onclick="gridClick('${sk.id}',${i},event)" onmouseenter="gridHover('${sk.id}',${i})" onmouseleave="gridLeave('${sk.id}')"></div>`;
+  }
+  const pendingLabel=pending>0?`<span style="color:var(--pond-deep);font-weight:500">${T.gridHintPending(pending)}</span>`:T.gridHintDefault;
+  return`<div class="hour-grid-wrap">
+    <div class="hour-grid" id="grid-${sk.id}">${cells}</div>
+    <div class="hour-grid-hint" id="grid-hint-${sk.id}">${pendingLabel}</div>
+  </div>`;
+}
+
+function gridHover(id,idx){
+  const T=t();const sk=skills.find(s=>s.id===id);if(!sk)return;
+  const filled=Math.floor(totalH(sk));const c=PALETTE[sk.ci%PALETTE.length];
+  const grid=document.getElementById('grid-'+id);if(!grid)return;
+  const cells=grid.querySelectorAll('.hcell');
+  cells.forEach((cell,i)=>{
+    if(i>=filled&&i<=idx){cell.style.background=c.bar;cell.style.opacity='0.4';cell.classList.add('preview');}
+    else if(i>=filled){const p=pendingGrid[id]||0;if(i<filled+p){cell.style.background=c.bar;cell.style.opacity='0.45';}else{cell.style.background='';cell.style.opacity='';cell.classList.remove('preview');}}
+  });
+  const hours=idx-filled+1;
+  const hint=document.getElementById('grid-hint-'+id);
+  if(hint&&hours>0)hint.innerHTML=`<span style="color:var(--pond-deep)">${T.gridHintHover(hours)}</span>`;
+}
+
+function gridLeave(id){
+  const T=t();const sk=skills.find(s=>s.id===id);if(!sk)return;
+  const filled=Math.floor(totalH(sk));const pending=pendingGrid[id]||0;
+  const c=PALETTE[sk.ci%PALETTE.length];
+  const grid=document.getElementById('grid-'+id);if(!grid)return;
+  const cells=grid.querySelectorAll('.hcell');
+  cells.forEach((cell,i)=>{
+    if(i<filled){cell.style.background=c.bar;cell.style.opacity='0.85';}
+    else if(i<filled+pending){cell.style.background=c.bar;cell.style.opacity='0.45';}
+    else{cell.style.background='';cell.style.opacity='';cell.classList.remove('preview');}
+  });
+  const hint=document.getElementById('grid-hint-'+id);
+  if(hint)hint.innerHTML=pending>0?`<span style="color:var(--pond-deep);font-weight:500">${T.gridHintPending(pending)}</span>`:T.gridHintDefault;
+}
+
+function gridClick(id,idx,e){
+  e.stopPropagation();const sk=skills.find(s=>s.id===id);if(!sk)return;
+  const filled=Math.floor(totalH(sk));if(idx<filled)return;
+  const newPending=idx-filled+1;pendingGrid[id]=newPending;
+  const hEl=document.getElementById('lh-'+id);if(hEl)hEl.value=newPending;
+  const c=PALETTE[sk.ci%PALETTE.length];
+  const grid=document.getElementById('grid-'+id);
+  if(grid){const cells=grid.querySelectorAll('.hcell');cells.forEach((cell,i)=>{
+    if(i<filled){cell.style.background=c.bar;cell.style.opacity='0.85';cell.classList.add('filled');}
+    else if(i<filled+newPending){cell.style.background=c.bar;cell.style.opacity='0.45';cell.classList.add('filled','preview');}
+    else{cell.style.background='';cell.style.opacity='';cell.classList.remove('filled','preview');}
+  });}
+  const T=t();const hint=document.getElementById('grid-hint-'+id);
+  if(hint)hint.innerHTML=`<span style="color:var(--pond-deep);font-weight:500">${T.gridHintPending(newPending)}</span>`;
+}
+
+function render(){
+  const T=t();
+  const totalHrs=skills.reduce((s,sk)=>s+totalH(sk),0);
+  const done=skills.filter(sk=>totalH(sk)>=sk.goal).length;
+  document.getElementById('st-hrs').textContent=fmt(totalHrs);
+  document.getElementById('st-count').textContent=skills.length;
+  document.getElementById('st-done').textContent=done;
+  document.getElementById('st-week').textContent=fmt(weekH());
+  document.getElementById('sb-count').textContent=T.sbCount(skills.length);
+
+  document.getElementById('sb-skills').innerHTML=skills.map(sk=>{
+    const c=PALETTE[sk.ci%PALETTE.length];
+    const pct=Math.min(100,Math.round(totalH(sk)/sk.goal*100));
+    return`<div class="sb-item" onclick="focusSk('${sk.id}')">
+      <div class="sb-dot" style="background:${c.bar}"></div>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px">${sk.name}</span>
+      <span class="sb-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  const body=document.getElementById('skillsBody');
+  document.getElementById('emptyMsg').style.display=skills.length?'none':'block';
+  document.getElementById('emptyMsg').textContent=T.emptyMsg;
+
+  body.innerHTML=skills.map(sk=>{
+    const h=totalH(sk);const pct=Math.min(100,Math.round(h/sk.goal*100));
+    const c=PALETTE[sk.ci%PALETTE.length];const st=getStatus(sk);
+    const exp=expandedId===sk.id;
+    const logs=[...sk.logs].reverse().slice(0,30);
+    const ms=milestones(sk);
+
+    return`
+    <tr class="skill-row" onclick="toggleExp('${sk.id}')">
+      <td><div class="name-wrap">
+        <div class="name-strip" style="background:${c.bar}"></div>
+        <span>${sk.name}</span>
+        <em class="edit-icon" onclick="openEdit('${sk.id}',event)" title="✎">✎</em>
+      </div></td>
+      <td><div class="prog-wrap">
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${c.bar}"></div></div>
+        <div class="prog-pct">${pct}%</div>
+      </div></td>
+      <td><span class="hours-t">${fmt(h)}</span><span style="font-size:11px;color:var(--ink-faint);margin-left:2px">h</span></td>
+      <td><span class="goal-t">${sk.goal}h</span></td>
+      <td><span class="pill" style="background:${st.bg};color:${st.txt}">${st.label}</span></td>
+      <td><button class="btn-del-row" onclick="delSk('${sk.id}',event)">×</button></td>
+    </tr>
+    ${exp?`<tr class="expand-row"><td colspan="6">
+      <div class="expand-panel">
+        <div>
+          <div class="panel-lbl">${T.panelGrid}</div>
+          ${buildGrid(sk)}
+          <div class="log-input-row">
+            <input class="inp-h" type="number" placeholder="${T.inpHourPh}" min="0.5" max="24" step="0.5" id="lh-${sk.id}" value="${pendingGrid[sk.id]||1}" onclick="sp(event)" oninput="syncGrid('${sk.id}')" />
+            <button class="btn-half" onclick="addHalf('${sk.id}',event)">${T.btnHalf}</button>
+            <input class="inp-note" type="text" placeholder="${T.inpNotePh}" id="ln-${sk.id}" onclick="sp(event)" onkeydown="if(event.key==='Enter')addLog('${sk.id}',event)" />
+            <button class="btn-log-save" onclick="addLog('${sk.id}',event)">${T.btnLog}</button>
+          </div>
+          <div class="panel-lbl" style="margin-top:14px">${T.panelHistory}</div>
+          <div class="log-list">
+            ${logs.length===0
+              ?`<div style="color:var(--ink-faint);font-style:italic;font-size:13px;padding:4px 0">${T.noLogs}</div>`
+              :logs.map(l=>`<div class="log-line">
+                  <span class="log-date">${fmtDate(l.ts)}</span>
+                  <span class="log-time">${fmtTime(l.ts)}</span>
+                  <span class="log-note">${l.note||'—'}</span>
+                  <span class="log-h">+${fmt(l.h)}h</span>
+                  <button class="btn-del-log" onclick="delLog('${sk.id}','${l.id}',event)">×</button>
+                </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="panel-lbl">${T.panelMs}</div>
+          <div class="ms-list">
+            ${ms.map(m=>{const d2=h>=m;return`<div class="ms-item">
+              <div class="ms-circle${d2?' done':''}">✓</div>
+              <span class="ms-name">${m>=sk.goal?T.msGoal:m+'h'}</span>
+              <span class="ms-sub">${Math.round(m/sk.goal*100)}%</span>
+            </div>`;}).join('')}
+          </div>
+        </div>
+      </div>
+    </td></tr>`:''}`;
+  }).join('');
+}
+
+function syncGrid(id){
+  const hEl=document.getElementById('lh-'+id);const val=parseFloat(hEl.value);
+  if(val>0)pendingGrid[id]=Math.floor(val);else delete pendingGrid[id];
+  const sk=skills.find(s=>s.id===id);if(!sk)return;
+  const filled=Math.floor(totalH(sk));const pending=pendingGrid[id]||0;
+  const c=PALETTE[sk.ci%PALETTE.length];
+  const grid=document.getElementById('grid-'+id);
+  if(grid){const cells=grid.querySelectorAll('.hcell');cells.forEach((cell,i)=>{
+    if(i<filled){cell.style.background=c.bar;cell.style.opacity='0.85';}
+    else if(i<filled+pending){cell.style.background=c.bar;cell.style.opacity='0.45';}
+    else{cell.style.background='';cell.style.opacity='';}
+  });}
+}
+
+function focusSk(id){expandedId=expandedId===id?null:id;render();}
+function toggleExp(id){expandedId=expandedId===id?null:id;render();}
+function sp(e){e.stopPropagation();}
+function addHalf(id,e){e.stopPropagation();const hEl=document.getElementById('lh-'+id);hEl.value=parseFloat((parseFloat(hEl.value||0)+0.5).toFixed(1));}
+
+function addLog(id,e){
+  e.stopPropagation();
+  const hEl=document.getElementById('lh-'+id);const nEl=document.getElementById('ln-'+id);
+  const h=parseFloat(hEl.value);if(!h||h<=0){hEl.focus();return;}
+  const sk=skills.find(s=>s.id===id);if(!sk)return;
+  sk.logs.push({id:Date.now()+'_'+Math.random(),ts:Date.now(),h,note:(nEl.value||'').trim()});
+  delete pendingGrid[id];persist();expandedId=id;render();
+}
+
+function delLog(skId,logId,e){
+  e.stopPropagation();if(!confirm(t().confirmDelLog))return;
+  const sk=skills.find(s=>s.id===skId);if(!sk)return;
+  sk.logs=sk.logs.filter(l=>l.id!==logId);persist();expandedId=skId;render();
+}
+
+function delSk(id,e){
+  e.stopPropagation();if(!confirm(t().confirmDelSkill))return;
+  skills=skills.filter(s=>s.id!==id);if(expandedId===id)expandedId=null;
+  delete pendingGrid[id];persist();render();
+}
+
+function openModal(){
+  const T=t();editingId=null;selColor=0;
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-goal').value='100';
+  document.getElementById('inp-name').placeholder=T.inpNamePh;
+  document.getElementById('modalTitle').innerHTML=T.modalNew;
+  document.getElementById('lbl-name').textContent=T.lblName;
+  document.getElementById('lbl-color').textContent=T.lblColor;
+  document.getElementById('lbl-goal').textContent=T.lblGoal;
+  document.getElementById('btn-cancel').textContent=T.btnCancel;
+  document.getElementById('modalSaveBtn').textContent=T.btnSaveNew;
+  renderPalette();
+  document.getElementById('modalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('inp-name').focus(),80);
+}
+
+function openEdit(id,e){
+  const T=t();e.stopPropagation();
+  const sk=skills.find(s=>s.id===id);if(!sk)return;
+  editingId=id;selColor=sk.ci;
+  document.getElementById('inp-name').value=sk.name;
+  document.getElementById('inp-goal').value=sk.goal;
+  document.getElementById('inp-name').placeholder=T.inpNamePh;
+  document.getElementById('modalTitle').innerHTML=T.modalEdit;
+  document.getElementById('lbl-name').textContent=T.lblName;
+  document.getElementById('lbl-color').textContent=T.lblColor;
+  document.getElementById('lbl-goal').textContent=T.lblGoal;
+  document.getElementById('btn-cancel').textContent=T.btnCancel;
+  document.getElementById('modalSaveBtn').textContent=T.btnSaveEdit;
+  renderPalette();
+  document.getElementById('modalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('inp-name').focus(),80);
+}
+
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function renderPalette(){
+  document.getElementById('palette').innerHTML=PALETTE.map((c,i)=>
+    `<div class="swatch${i===selColor?' sel':''}" style="background:${c.bar}" onclick="pickColor(${i})"></div>`
+  ).join('');
+}
+function pickColor(i){selColor=i;renderPalette();}
+
+function saveSkill(){
+  const name=document.getElementById('inp-name').value.trim();if(!name){document.getElementById('inp-name').focus();return;}
+  const goal=parseFloat(document.getElementById('inp-goal').value)||100;
+  if(editingId){const sk=skills.find(s=>s.id===editingId);if(sk){sk.name=name;sk.ci=selColor;sk.goal=goal;}}
+  else{skills.push({id:Date.now()+'',name,ci:selColor,goal,logs:[],created:Date.now()});}
+  persist();closeModal();render();
+}
+
+function exportData(){
+  const T=t();const d=new Date().toISOString().slice(0,10);
+  const blob=new Blob([JSON.stringify(skills,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=T.exportFilename(d);a.click();
+}
+
+function importData(e){
+  const T=t();const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{const data=JSON.parse(ev.target.result);if(!Array.isArray(data))throw new Error();
+      if(!confirm(T.confirmImport(data.length)))return;
+      skills=data;persist();render();
+    }catch(err){alert(T.importErr);}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+
+applyLang();
+render();
+</script>
+</body>
+</html>
