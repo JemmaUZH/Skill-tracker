@@ -62,6 +62,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .tbl-header{display:flex;align-items:center;margin-bottom:10px}
 .tbl-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
 .divider{height:1px;background:rgba(58,53,48,.08);margin-bottom:2px}
+.table-scroll{width:100%;overflow-x:auto}
 table.skills-tbl{width:100%;border-collapse:collapse}
 .skills-tbl th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;padding:8px 10px;border-bottom:1px solid rgba(58,53,48,.08)}
 .skill-row{cursor:pointer;transition:background .12s}
@@ -134,9 +135,38 @@ table.skills-tbl{width:100%;border-collapse:collapse}
 .btn-cancel:hover{background:rgba(58,53,48,.05)}
 .btn-create{padding:7px 22px;background:var(--ink);color:var(--lily-white);border:none;border-radius:4px;font-family:var(--serif);font-size:13px;cursor:pointer;opacity:.88;transition:opacity .12s}
 .btn-create:hover{opacity:1}
+button:focus-visible,.btn-ghost:focus-visible,input:focus-visible,.swatch:focus-visible{outline:2px solid var(--pond-deep);outline-offset:2px}
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(58,53,48,.15);border-radius:3px}
+@media (max-width:760px){
+  body{display:block;overflow:auto}
+  body::before{position:fixed}
+  .sidebar{width:100%;max-height:210px;border-right:none;border-bottom:1px solid rgba(58,53,48,.08)}
+  .sb-brand{padding:18px 18px 12px}
+  .sb-section{padding:10px 10px 6px}
+  .main{overflow:visible}
+  .topbar{padding:10px 16px;align-items:flex-start;flex-wrap:wrap}
+  .topbar-right{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}
+  .content{padding:28px 16px 56px}
+  .page-title{font-size:28px}
+  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:30px}
+  .stat-cell{padding:15px 16px}
+  .stat-cell:nth-child(2){border-right:none}
+  .stat-cell:nth-child(1),.stat-cell:nth-child(2){border-bottom:1px solid rgba(58,53,48,.07)}
+  .skills-tbl{min-width:720px}
+  .expand-panel{grid-template-columns:1fr;gap:20px;padding:18px 14px}
+  .log-input-row{flex-wrap:wrap}
+  .inp-note{flex:1 1 100%;order:3}
+  .btn-log-save{order:4}
+  .modal{width:min(420px,calc(100vw - 28px));padding:28px 22px 22px}
+}
+@media (max-width:480px){
+  .stats-strip{grid-template-columns:1fr}
+  .stat-cell{border-right:none;border-bottom:1px solid rgba(58,53,48,.07)}
+  .stat-cell:last-child{border-bottom:none}
+  .topbar-right .btn-ghost,.topbar-right .btn-new{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
@@ -194,6 +224,7 @@ table.skills-tbl{width:100%;border-collapse:collapse}
     <div class="tbl-header"><div class="tbl-title" id="tbl-title">技能列表</div></div>
     <div class="divider"></div>
 
+    <div class="table-scroll">
     <table class="skills-tbl">
       <thead>
         <tr>
@@ -207,6 +238,7 @@ table.skills-tbl{width:100%;border-collapse:collapse}
       </thead>
       <tbody id="skillsBody"></tbody>
     </table>
+    </div>
     <div id="emptyMsg" class="empty-msg">尚无技能，点击「新建技能」开始记录</div>
   </div>
 </div>
@@ -382,12 +414,62 @@ let expandedId=null;
 let selColor=0;
 let editingId=null;
 const pendingGrid={};
+const STORAGE_KEY='monet100h';
 
-try{skills=JSON.parse(localStorage.getItem('monet100h')||'[]');}catch(e){}
+try{skills=normalizeSkills(JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'));}catch(e){skills=[];}
 
-function persist(){try{localStorage.setItem('monet100h',JSON.stringify(skills));}catch(e){}}
-function totalH(sk){return sk.logs.reduce((s,l)=>s+l.h,0);}
-function weekH(){const wk=7*864e5;return skills.reduce((s,sk)=>s+sk.logs.filter(l=>Date.now()-l.ts<wk).reduce((a,l)=>a+l.h,0),0);}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(skills));}catch(e){}}
+function esc(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function clampNumber(value,min,max,fallback){
+  const n=Number(value);
+  if(!Number.isFinite(n))return fallback;
+  return Math.min(max,Math.max(min,n));
+}
+function makeId(prefix='id'){
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+}
+function safeId(value,prefix){
+  const id=String(value||'').trim();
+  return /^[A-Za-z0-9_-]+$/.test(id)?id:makeId(prefix);
+}
+function normalizeLog(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const h=clampNumber(raw.h,0.5,24,0);
+  if(!h)return null;
+  const ts=Number.isFinite(Number(raw.ts))?Number(raw.ts):Date.now();
+  return{
+    id:safeId(raw.id,'log'),
+    ts,
+    h:Math.round(h*2)/2,
+    note:String(raw.note||'').trim().slice(0,500)
+  };
+}
+function normalizeSkill(raw){
+  if(!raw||typeof raw!=='object')return null;
+  const name=String(raw.name||'').trim().slice(0,120);
+  if(!name)return null;
+  const ci=Math.round(clampNumber(raw.ci,0,PALETTE.length-1,0));
+  const goal=Math.round(clampNumber(raw.goal,1,9999,100));
+  const logs=Array.isArray(raw.logs)?raw.logs.map(normalizeLog).filter(Boolean):[];
+  return{
+    id:safeId(raw.id,'skill'),
+    name,ci,goal,logs,
+    created:Number.isFinite(Number(raw.created))?Number(raw.created):Date.now()
+  };
+}
+function normalizeSkills(data){
+  if(!Array.isArray(data))return [];
+  const seen=new Set();
+  return data.map(normalizeSkill).filter(Boolean).map(sk=>{
+    while(seen.has(sk.id))sk.id=makeId('skill');
+    seen.add(sk.id);
+    return sk;
+  });
+}
+function totalH(sk){return (Array.isArray(sk.logs)?sk.logs:[]).reduce((s,l)=>s+(Number(l.h)||0),0);}
+function weekH(){const wk=7*864e5;return skills.reduce((s,sk)=>s+(Array.isArray(sk.logs)?sk.logs:[]).filter(l=>Date.now()-(Number(l.ts)||0)<wk).reduce((a,l)=>a+(Number(l.h)||0),0),0);}
 function fmt(n){return n===0?'0':n%1===0?String(n):n.toFixed(1);}
 function fmtDate(ts){const d=new Date(ts);return`${d.getMonth()+1}/${d.getDate()}`;}
 function fmtTime(ts){const d=new Date(ts);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
@@ -483,7 +565,7 @@ function render(){
     const pct=Math.min(100,Math.round(totalH(sk)/sk.goal*100));
     return`<div class="sb-item" onclick="focusSk('${sk.id}')">
       <div class="sb-dot" style="background:${c.bar}"></div>
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px">${sk.name}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px">${esc(sk.name)}</span>
       <span class="sb-pct">${pct}%</span>
     </div>`;
   }).join('');
@@ -503,7 +585,7 @@ function render(){
     <tr class="skill-row" onclick="toggleExp('${sk.id}')">
       <td><div class="name-wrap">
         <div class="name-strip" style="background:${c.bar}"></div>
-        <span>${sk.name}</span>
+        <span>${esc(sk.name)}</span>
         <em class="edit-icon" onclick="openEdit('${sk.id}',event)" title="✎">✎</em>
       </div></td>
       <td><div class="prog-wrap">
@@ -533,7 +615,7 @@ function render(){
               :logs.map(l=>`<div class="log-line">
                   <span class="log-date">${fmtDate(l.ts)}</span>
                   <span class="log-time">${fmtTime(l.ts)}</span>
-                  <span class="log-note">${l.note||'—'}</span>
+                  <span class="log-note">${l.note?esc(l.note):'—'}</span>
                   <span class="log-h">+${fmt(l.h)}h</span>
                   <button class="btn-del-log" onclick="delLog('${sk.id}','${l.id}',event)">×</button>
                 </div>`).join('')}
@@ -556,9 +638,12 @@ function render(){
 
 function syncGrid(id){
   const hEl=document.getElementById('lh-'+id);const val=parseFloat(hEl.value);
-  if(val>0)pendingGrid[id]=Math.floor(val);else delete pendingGrid[id];
   const sk=skills.find(s=>s.id===id);if(!sk)return;
-  const filled=Math.floor(totalH(sk));const pending=pendingGrid[id]||0;
+  const filled=Math.floor(totalH(sk));
+  const maxPending=Math.max(0,Math.min(sk.goal,200)-filled);
+  const nextPending=Math.min(maxPending,Math.floor(val||0));
+  if(nextPending>0)pendingGrid[id]=nextPending;else delete pendingGrid[id];
+  const pending=pendingGrid[id]||0;
   const c=PALETTE[sk.ci%PALETTE.length];
   const grid=document.getElementById('grid-'+id);
   if(grid){const cells=grid.querySelectorAll('.hcell');cells.forEach((cell,i)=>{
@@ -566,19 +651,28 @@ function syncGrid(id){
     else if(i<filled+pending){cell.style.background=c.bar;cell.style.opacity='0.45';}
     else{cell.style.background='';cell.style.opacity='';}
   });}
+  const hint=document.getElementById('grid-hint-'+id);
+  if(hint)hint.innerHTML=pending>0?`<span style="color:var(--pond-deep);font-weight:500">${t().gridHintPending(pending)}</span>`:t().gridHintDefault;
 }
 
 function focusSk(id){expandedId=expandedId===id?null:id;render();}
 function toggleExp(id){expandedId=expandedId===id?null:id;render();}
 function sp(e){e.stopPropagation();}
-function addHalf(id,e){e.stopPropagation();const hEl=document.getElementById('lh-'+id);hEl.value=parseFloat((parseFloat(hEl.value||0)+0.5).toFixed(1));}
+function addHalf(id,e){
+  e.stopPropagation();
+  const hEl=document.getElementById('lh-'+id);
+  hEl.value=parseFloat((parseFloat(hEl.value||0)+0.5).toFixed(1));
+  syncGrid(id);
+}
 
 function addLog(id,e){
   e.stopPropagation();
   const hEl=document.getElementById('lh-'+id);const nEl=document.getElementById('ln-'+id);
-  const h=parseFloat(hEl.value);if(!h||h<=0){hEl.focus();return;}
+  const rawH=parseFloat(hEl.value);if(!rawH||rawH<=0){hEl.focus();return;}
+  const h=Math.round(clampNumber(rawH,0.5,24,1)*2)/2;
+  hEl.value=fmt(h);
   const sk=skills.find(s=>s.id===id);if(!sk)return;
-  sk.logs.push({id:Date.now()+'_'+Math.random(),ts:Date.now(),h,note:(nEl.value||'').trim()});
+  sk.logs.push({id:makeId('log'),ts:Date.now(),h,note:(nEl.value||'').trim().slice(0,500)});
   delete pendingGrid[id];persist();expandedId=id;render();
 }
 
@@ -630,6 +724,7 @@ function openEdit(id,e){
 
 function closeModal(){document.getElementById('modalBg').classList.remove('open');}
 document.getElementById('modalBg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('modalBg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();saveSkill();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 
 function renderPalette(){
@@ -640,17 +735,20 @@ function renderPalette(){
 function pickColor(i){selColor=i;renderPalette();}
 
 function saveSkill(){
-  const name=document.getElementById('inp-name').value.trim();if(!name){document.getElementById('inp-name').focus();return;}
-  const goal=parseFloat(document.getElementById('inp-goal').value)||100;
+  const name=document.getElementById('inp-name').value.trim().slice(0,120);if(!name){document.getElementById('inp-name').focus();return;}
+  const goal=Math.round(clampNumber(document.getElementById('inp-goal').value,1,9999,100));
+  document.getElementById('inp-goal').value=goal;
   if(editingId){const sk=skills.find(s=>s.id===editingId);if(sk){sk.name=name;sk.ci=selColor;sk.goal=goal;}}
-  else{skills.push({id:Date.now()+'',name,ci:selColor,goal,logs:[],created:Date.now()});}
+  else{skills.push({id:makeId('skill'),name,ci:selColor,goal,logs:[],created:Date.now()});}
   persist();closeModal();render();
 }
 
 function exportData(){
   const T=t();const d=new Date().toISOString().slice(0,10);
   const blob=new Blob([JSON.stringify(skills,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=T.exportFilename(d);a.click();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=T.exportFilename(d);a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),0);
 }
 
 function importData(e){
@@ -658,8 +756,10 @@ function importData(e){
   const reader=new FileReader();
   reader.onload=ev=>{
     try{const data=JSON.parse(ev.target.result);if(!Array.isArray(data))throw new Error();
-      if(!confirm(T.confirmImport(data.length)))return;
-      skills=data;persist();render();
+      const nextSkills=normalizeSkills(data);
+      if(data.length&&!nextSkills.length)throw new Error();
+      if(!confirm(T.confirmImport(nextSkills.length)))return;
+      skills=nextSkills;expandedId=null;persist();render();
     }catch(err){alert(T.importErr);}
   };
   reader.readAsText(file);e.target.value='';
