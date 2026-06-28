@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/28679579/README.md)
-# Skill-tracker# 百小时技能册 · 100-Hour Skill Journal · 100-Stunden-Fertigkeitsbuch
+# Skill-tracker# · 100-Hour Skill Journal · 100-Stunden-Fertigkeitsbuch
 
 > *Every hour of practice is a brushstroke on the canvas of mastery.*
 
